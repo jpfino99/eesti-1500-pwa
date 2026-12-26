@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eesti 1500 App Icon">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1d36"/>
+      <stop offset="100%" stop-color="#0f2d52"/>
+    </linearGradient>
+    <linearGradient id="blueStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0072CE"/>
+      <stop offset="100%" stop-color="#1e90ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <!-- Subtle card silhouette -->
+  <rect x="64" y="72" width="384" height="368" rx="48" fill="#132642" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+  <!-- Estonian tricolor ribbon -->
+  <g transform="translate(104, 118)">
+    <rect x="0" y="0" width="304" height="44" rx="12" fill="url(#blueStripe)"/>
+    <rect x="0" y="54" width="304" height="44" rx="12" fill="#0d1117"/>
+    <rect x="0" y="108" width="304" height="44" rx="12" fill="#f8fafc"/>
+  </g>
+  <!-- Typography mark: Õ / EE -->
+  <text x="256" y="368" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="112" font-weight="800" letter-spacing="-4" fill="#ffffff">EE</text>
+  <text x="256" y="410" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="30" font-weight="700" letter-spacing="6" fill="#7cc4ff">1500</text>
+</svg>

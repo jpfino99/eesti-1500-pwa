@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eesti 1500 Maskable App Icon">
+  <defs>
+    <linearGradient id="bgGradM" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1d36"/>
+      <stop offset="100%" stop-color="#102e54"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for maskable safe zone -->
+  <rect width="512" height="512" fill="url(#bgGradM)"/>
+  <!-- Centered content inside 80% safe circle -->
+  <g transform="translate(116, 118)">
+    <rect x="0" y="0" width="280" height="40" rx="10" fill="#0072CE"/>
+    <rect x="0" y="50" width="280" height="40" rx="10" fill="#0d1117"/>
+    <rect x="0" y="100" width="280" height="40" rx="10" fill="#f8fafc"/>
+  </g>
+  <text x="256" y="352" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="104" font-weight="800" letter-spacing="-3" fill="#ffffff">EE</text>
+  <text x="256" y="394" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="28" font-weight="700" letter-spacing="6" fill="#7cc4ff">1500</text>
+</svg>

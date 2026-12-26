@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Eesti 1500 — Offline Estonian Spaced Repetition Trainer</title>
+  <meta name="description" content="Master 1,500 practical Estonian words and phrases offline with SM-2 spaced repetition flashcards, smart multiple-choice quizzes, sentence builder, and searchable phrasebook.">
+  <meta name="theme-color" content="#0072CE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Eesti 1500">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('eesti_1500_pwa_v2');
+        var pref = raw ? (JSON.parse(raw).settings || {}).theme : 'auto';
+        var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="flag-mark" aria-hidden="true">
+          <span class="flag-blue"></span>
+          <span class="flag-black"></span>
+          <span class="flag-white"></span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Eesti 1500</h1>
+          <span class="brand-sub">Estonian SRS Trainer</span>
+        </div>
+      </div>
+
+      <!-- Desktop Primary Navigation -->
+      <nav class="desktop-nav" aria-label="Study modes">
+        <button type="button" class="nav-tab active" data-mode="flashcards" id="nav-desk-flashcards">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+            <path d="M7 9h10M7 13h6"></path>
+          </svg>
+          <span>Flashcards</span>
+          <span class="nav-badge" id="nav-due-count">20</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="quiz" id="nav-desk-quiz">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9"></path>
+            <circle cx="12" cy="17" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span>Quiz</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="builder" id="nav-desk-builder">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="8" height="6" rx="1.5"></rect>
+            <rect x="13" y="4" width="8" height="6" rx="1.5"></rect>
+            <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+          </svg>
+          <span>Builder</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="directory" id="nav-desk-directory">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Phrasebook</span>
+        </button>
+      </nav>
+
+      <!-- Header Utility Controls -->
+      <div class="header-actions">
+        <button type="button" id="btn-audio-speed" class="chip-btn mono" title="Cycle speech playback speed (0.7x / 0.85x / 1.0x)" aria-label="Speech playback speed">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span id="audio-speed-label">0.85x</span>
+        </button>
+
+        <button type="button" id="btn-theme-toggle" class="icon-btn" title="Toggle light / dark theme" aria-label="Toggle color theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-install-pwa" class="chip-btn chip-primary hidden" title="Install app for offline use">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <button type="button" id="btn-open-modal" class="icon-btn" title="Settings, audio & JSON backup" aria-label="Settings and backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Daily Goal Progress Line -->
+    <div class="header-progress-track" aria-hidden="true">
+      <div id="header-daily-bar" class="header-progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Compact Study Progress Strip -->
+    <section class="study-strip" aria-label="Daily progress">
+      <div class="strip-metric">
+        <span class="strip-label">Streak</span>
+        <strong class="strip-value streak-val" id="stat-streak">0d</strong>
+      </div>
+      <div class="strip-divider" aria-hidden="true"></div>
+      <div class="strip-metric strip-goal">
+        <div class="strip-goal-top">
+          <span class="strip-label">Daily Goal</span>
+          <strong class="strip-value" id="stat-daily">0 / 25</strong>
+        </div>
+        <div class="goal-bar-track">
+          <div class="goal-bar-fill" id="goal-bar-fill"></div>
+        </div>
+      </div>
+      <div class="strip-divider" aria-hidden="true"></div>
+      <div class="strip-metric">
+        <span class="strip-label">Mastered</span>
+        <strong class="strip-value mastered-val" id="stat-mastered">0 / 1,500</strong>
+      </div>
+      <div class="strip-divider hide-xs" aria-hidden="true"></div>
+      <div class="strip-metric hide-xs">
+        <span class="strip-label">XP</span>
+        <strong class="strip-value" id="stat-xp">0</strong>
+      </div>
+    </section>
+
+    <!-- Shared Topic & CEFR Filter Bar -->
+    <section id="vocab-filter-bar" class="filter-bar" aria-label="Vocabulary filters">
+      <div class="filter-top-row">
+        <div class="cefr-group" role="group" aria-label="CEFR difficulty filter">
+          <button type="button" class="cefr-pill active" data-cefr="All">All</button>
+          <button type="button" class="cefr-pill" data-cefr="A1">A1</button>
+          <button type="button" class="cefr-pill" data-cefr="A2">A2</button>
+          <button type="button" class="cefr-pill" data-cefr="B1">B1</button>
+        </div>
+        <span id="filter-count-label" class="filter-count">1,500 phrases</span>
+      </div>
+      <div id="category-pills" class="category-pills" role="tablist" aria-label="Categories"></div>
+    </section>
+
+    <!-- ==================== VIEW 1: SMART FLASHCARDS ==================== -->
+    <section id="view-flashcards" class="view-section" aria-label="Smart Flashcards">
+      <div class="fc-toolbar">
+        <div class="segmented-control" role="group" aria-label="Flashcard deck filter">
+          <button type="button" class="seg-btn active" data-deck="due" id="btn-deck-due">
+            Due Today <span class="seg-count" id="fc-due-badge">20</span>
+          </button>
+          <button type="button" class="seg-btn" data-deck="all" id="btn-deck-all">All Cards</button>
+          <button type="button" class="seg-btn" data-deck="new" id="btn-deck-new">New Only</button>
+        </div>
+
+        <div class="fc-tool-actions">
+          <button type="button" id="btn-fc-reverse" class="tool-btn" title="Switch card prompt direction (R)" aria-pressed="false">
+            <span id="fc-reverse-label">EN → ET</span>
+          </button>
+          <button type="button" id="btn-fc-xray" class="tool-btn active" title="Toggle Estonian Linguistic X-Ray tips" aria-pressed="true">
+            X-Ray
+          </button>
+          <button type="button" id="fc-shuffle-btn" class="tool-btn" title="Shuffle active deck">
+            Shuffle
+          </button>
+        </div>
+      </div>
+
+      <!-- Active 3D Flashcard -->
+      <div id="flashcard-wrapper" class="fc-stage-wrap">
+        <div id="flashcard-stage" class="fc-stage" tabindex="0" role="button" aria-label="Flashcard. Tap or press Space to flip.">
+          <!-- Real-time Swipe Feedback Stamps -->
+          <div id="swipe-stamp-left" class="swipe-stamp swipe-left" aria-hidden="true">Again</div>
+          <div id="swipe-stamp-right" class="swipe-stamp swipe-right" aria-hidden="true">Good</div>
+
+          <div id="flashcard-inner" class="fc-inner">
+            <!-- FRONT FACE -->
+            <div class="fc-face fc-front">
+              <div class="fc-face-top">
+                <div class="fc-tags">
+                  <span id="fc-front-cat" class="badge-cat">Greetings &amp; Basics</span>
+                  <span id="fc-cefr-badge" class="badge-cefr cefr-A1">A1</span>
+                </div>
+                <span id="fc-status-badge" class="srs-badge srs-new">New</span>
+              </div>
+
+              <div class="fc-face-body">
+                <p id="fc-front-lang" class="fc-lang-eyebrow">English</p>
+                <h2 id="fc-front-text" class="fc-main-phrase">Hello / Hi</h2>
+                <div id="fc-front-audio-wrap" class="fc-front-audio hidden">
+                  <button type="button" id="fc-front-listen-btn" class="audio-pill-btn">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    Listen
+                  </button>
+                </div>
+              </div>
+
+              <div class="fc-face-foot">
+                <span>Tap or <kbd>Space</kbd> to flip · Swipe ← Again · → Good</span>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="fc-face fc-back">
+              <div class="fc-face-top">
+                <span id="fc-back-lang" class="fc-back-eyebrow">Estonian</span>
+                <div class="fc-audio-btns">
+                  <button type="button" id="fc-slow-btn" class="audio-pill-btn audio-soft" title="Play slower at 0.7x">0.7x</button>
+                  <button type="button" id="fc-listen-btn" class="audio-pill-btn" title="Play Estonian pronunciation (S)">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    Listen
+                  </button>
+                </div>
+              </div>
+
+              <div class="fc-face-body">
+                <h2 id="fc-back-text" class="fc-answer-phrase">Tere!</h2>
+                <div id="fc-pron-pill" class="pron-pill mono">/<span id="fc-pron-text">TEH-reh</span>/</div>
+
+                <div class="example-box">
+                  <p id="fc-ex-et" class="example-et">Tere, kuidas läheb?</p>
+                  <p id="fc-ex-en" class="example-en">Hello, how are you?</p>
+                </div>
+
+                <div id="fc-xray-box" class="xray-box">
+                  <div id="fc-xray-chips" class="xray-chips"></div>
+                  <p id="fc-xray-tip" class="xray-tip"></p>
+                </div>
+              </div>
+
+              <div class="fc-face-foot">
+                <span id="fc-srs-meta">SM-2 Ease 2.50 · Reps 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty / Caught-up State -->
+        <div id="fc-empty-state" class="empty-card hidden">
+          <div class="empty-check" aria-hidden="true">✓</div>
+          <h2 class="empty-title">Tubli töö! Queue complete</h2>
+          <p id="fc-empty-desc" class="empty-desc">You have finished every due card in this filter for today.</p>
+          <div class="empty-actions">
+            <button type="button" id="btn-fc-more-new" class="btn-primary">Study 20 More New Cards</button>
+            <button type="button" id="btn-fc-switch-all" class="btn-secondary">Browse All Cards</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SM-2 4-Button Rating Bar -->
+      <div id="fc-rating-bar" class="rating-grid" role="group" aria-label="Rate your recall">
+        <button type="button" id="btn-rate-again" class="rate-btn rate-again">
+          <span class="rate-name">Again</span>
+          <span class="rate-meta mono" id="lbl-int-again">+3 cards</span>
+        </button>
+        <button type="button" id="btn-rate-hard" class="rate-btn rate-hard">
+          <span class="rate-name">Hard</span>
+          <span class="rate-meta mono" id="lbl-int-hard">1d</span>
+        </button>
+        <button type="button" id="btn-rate-good" class="rate-btn rate-good">
+          <span class="rate-name">Good</span>
+          <span class="rate-meta mono" id="lbl-int-good">1d</span>
+        </button>
+        <button type="button" id="btn-rate-easy" class="rate-btn rate-easy">
+          <span class="rate-name">Easy</span>
+          <span class="rate-meta mono" id="lbl-int-easy">4d</span>
+        </button>
+      </div>
+
+      <div class="fc-meta-footer">
+        <span id="fc-counter" class="mono">Card 1 / 20</span>
+        <span class="fc-kbd-hint hide-mobile">Shortcuts: <kbd>Space</kbd> flip · <kbd>1</kbd>–<kbd>4</kbd> rate · <kbd>S</kbd> listen · <kbd>R</kbd> reverse</span>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RAPID QUIZ ==================== -->
+    <section id="view-quiz" class="view-section hidden" aria-label="Rapid Quiz">
+      <div class="surface-card panel-narrow">
+        <div class="card-topbar">
+          <div class="topbar-group">
+            <span class="stat-tag">Streak: <strong id="quiz-streak">0</strong></span>
+            <span class="stat-tag muted">Accuracy: <strong id="quiz-accuracy">—</strong></span>
+          </div>
+          <div class="topbar-group">
+            <select id="quiz-direction" class="select-input" aria-label="Quiz direction">
+              <option value="en-et">English → Estonian</option>
+              <option value="et-en">Estonian → English</option>
+              <option value="listen">Listen → English</option>
+              <option value="type">Type Estonian</option>
+            </select>
+            <button type="button" id="quiz-listen-btn" class="audio-pill-btn" title="Hear Estonian pronunciation">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              Listen
+            </button>
+          </div>
+        </div>
+
+        <div class="quiz-prompt">
+          <span id="quiz-cat-chip" class="badge-cat">Greetings &amp; Basics</span>
+          <p id="quiz-prompt-label" class="fc-lang-eyebrow">Select the Estonian translation</p>
+          <h2 id="quiz-question" class="quiz-question-text">Hello / Hi</h2>
+          <p id="quiz-pron-hint" class="pron-hint mono hidden"></p>
+        </div>
+
+        <div id="quiz-options" class="quiz-options"></div>
+
+        <div id="quiz-type-area" class="quiz-type-area hidden">
+          <input type="text" id="quiz-type-input" class="text-input" placeholder="Type Estonian translation..." autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="est-keypad" aria-label="Estonian special letters">
+            <span class="keypad-label">Estonian letters:</span>
+            <button type="button" class="est-key" data-char="õ">õ</button>
+            <button type="button" class="est-key" data-char="ä">ä</button>
+            <button type="button" class="est-key" data-char="ö">ö</button>
+            <button type="button" class="est-key" data-char="ü">ü</button>
+            <button type="button" class="est-key" data-char="š">š</button>
+            <button type="button" class="est-key" data-char="ž">ž</button>
+          </div>
+          <button type="button" id="quiz-type-submit" class="btn-primary">Check Answer</button>
+        </div>
+
+        <div id="quiz-feedback" class="feedback-banner hidden">
+          <div class="feedback-copy">
+            <p id="quiz-feedback-title" class="feedback-title"></p>
+            <p id="quiz-feedback-sub" class="feedback-sub mono"></p>
+          </div>
+          <button type="button" id="quiz-next-btn" class="btn-primary btn-sm">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SENTENCE BUILDER ==================== -->
+    <section id="view-builder" class="view-section hidden" aria-label="Sentence Builder">
+      <div class="surface-card panel-narrow">
+        <div class="card-topbar">
+          <div class="topbar-group">
+            <span class="stat-tag">Solved: <strong id="sb-streak">0</strong></span>
+            <span id="sb-cat-chip" class="badge-cat">Romance &amp; Couple</span>
+          </div>
+          <div class="topbar-group">
+            <button type="button" id="sb-hint-btn" class="tool-btn">Hint</button>
+            <button type="button" id="sb-listen-btn" class="audio-pill-btn">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              Listen
+            </button>
+          </div>
+        </div>
+
+        <div class="quiz-prompt">
+          <p class="fc-lang-eyebrow">Tap words in order to build the Estonian phrase</p>
+          <h2 id="sb-en-target" class="quiz-question-text">You are so beautiful</h2>
+          <p id="sb-hint-text" class="pron-hint hidden"></p>
+        </div>
+
+        <div id="sb-answer-zone" class="sb-answer-zone" aria-label="Your assembled sentence">
+          <span class="sb-placeholder">Tap word tiles below...</span>
+        </div>
+
+        <div id="sb-word-bank" class="sb-word-bank" aria-label="Available word tiles"></div>
+
+        <div id="sb-feedback" class="feedback-banner hidden">
+          <div class="feedback-copy">
+            <p id="sb-feedback-msg" class="feedback-title"></p>
+            <p id="sb-feedback-pron" class="feedback-sub mono"></p>
+          </div>
+        </div>
+
+        <div class="builder-actions">
+          <button type="button" id="sb-clear-btn" class="btn-secondary">Clear</button>
+          <button type="button" id="sb-check-btn" class="btn-primary">Check Order</button>
+          <button type="button" id="sb-next-btn" class="btn-success hidden">Next Phrase →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SEARCHABLE PHRASEBOOK ==================== -->
+    <section id="view-directory" class="view-section hidden" aria-label="Searchable Phrasebook">
+      <div class="dir-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="dir-search" class="search-input" placeholder="Search English, Estonian, pronunciation, or examples..." aria-label="Search phrases">
+          <button type="button" id="dir-search-clear" class="search-clear hidden" aria-label="Clear search">×</button>
+        </div>
+        <select id="dir-status-filter" class="select-input dir-select" aria-label="Filter by SRS status">
+          <option value="all">All Statuses</option>
+          <option value="due">Due Today</option>
+          <option value="new">New Only</option>
+          <option value="learning">Learning</option>
+          <option value="mastered">Mastered</option>
+        </select>
+      </div>
+
+      <div class="dir-meta-bar">
+        <span id="dir-match-count">Showing 60 of 1,500 phrases</span>
+        <span id="dir-srs-summary" class="mono">0 mastered · 0 learning · 0 due</span>
+      </div>
+
+      <div id="dir-list" class="dir-grid"></div>
+
+      <div id="dir-load-more-wrap" class="dir-load-more hidden">
+        <button type="button" id="dir-load-more-btn" class="btn-secondary">Show 60 more</button>
+        <button type="button" id="dir-show-all-btn" class="tool-btn">Show all</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Thumb-Friendly Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-tab active" data-mode="flashcards" id="nav-mob-flashcards">
+      <span class="mob-icon-wrap">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+          <path d="M7 9h10M7 13h6"></path>
+        </svg>
+        <span class="mob-badge" id="mob-due-count">20</span>
+      </span>
+      <span>Cards</span>
+    </button>
+    <button type="button" class="mob-tab" data-mode="quiz" id="nav-mob-quiz">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9"></path>
+        <circle cx="12" cy="17" r="0.8" fill="currentColor"></circle>
+      </svg>
+      <span>Quiz</span>
+    </button>
+    <button type="button" class="mob-tab" data-mode="builder" id="nav-mob-builder">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="8" height="6" rx="1.5"></rect>
+        <rect x="13" y="4" width="8" height="6" rx="1.5"></rect>
+        <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+      </svg>
+      <span>Builder</span>
+    </button>
+    <button type="button" class="mob-tab" data-mode="directory" id="nav-mob-directory">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span>Phrases</span>
+    </button>
+  </nav>
+
+  <!-- Settings, Audio Diagnostics & Backup Modal -->
+  <div id="data-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Settings &amp; Local Backup</h2>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Daily Review Goal</p>
+            <p class="setting-sub">Target cards per day for your streak</p>
+          </div>
+          <select id="setting-daily-goal" class="select-input" aria-label="Daily review goal">
+            <option value="10">10 / day</option>
+            <option value="25" selected>25 / day</option>
+            <option value="50">50 / day</option>
+            <option value="100">100 / day</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Audio Engine</p>
+            <p class="setting-sub">TTS (et-EE → fi-FI) or Web Audio rhythm pulse</p>
+          </div>
+          <button type="button" id="btn-audio-mode" class="tool-btn">Auto Voice</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Auto-Play on Flip</p>
+            <p class="setting-sub">Speak Estonian aloud when revealing a card</p>
+          </div>
+          <input type="checkbox" id="setting-autoplay" class="toggle-check" checked aria-label="Auto-play audio on flip">
+        </div>
+      </div>
+
+      <div class="diag-card">
+        <p class="diag-title">Audio &amp; Offline Status</p>
+        <p id="audio-diag-text" class="diag-body">Checking available voices...</p>
+        <p id="pwa-status-text" class="diag-body">Checking offline Service Worker...</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-test-sound" class="btn-secondary">Test Pronunciation ("Tere, kallis!")</button>
+        <button type="button" id="btn-export-json" class="btn-primary">Export Progress Backup (JSON)</button>
+        <label class="btn-secondary file-label" for="input-import-json">
+          Import Progress Backup (JSON)
+          <input type="file" id="input-import-json" accept="application/json,.json" class="sr-only">
+        </label>
+        <button type="button" id="btn-reset-progress" class="btn-danger">Reset All Local Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="./data/vocab.js"></script>
+  <script defer src="./js/srs.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
